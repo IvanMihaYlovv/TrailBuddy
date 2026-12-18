@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete account{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card tb-card border-danger">
+                <div class="card-body p-4">
+                    <h1 class="h3 fw-bold text-danger">Delete your account?</h1>
+                    <p>This will permanently delete <strong>{{ object.user.username }}</strong>, together with your
+                        {{ object.user.trails.count }} trail(s), {{ object.user.organized_hikes.count }} organized hike(s)
+                        and {{ object.user.reviews.count }} review(s). This cannot be undone.</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        {% include 'partials/form-fields.html' %}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">Yes, delete my account</button>
+                            <a href="{% url 'profile-details' object.pk %}" class="btn btn-outline-secondary">No, take me back</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Organize a hike{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card tb-card">
+                <div class="card-body p-4">
+                    <h1 class="h3 fw-bold">Organize a group hike</h1>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% include 'partials/form-fields.html' %}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">Create hike</button>
+                            <a href="{% url 'hike-list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,122 @@
+:root {
+    --tb-green: #2f6b4f;
+    --tb-green-dark: #1f4a36;
+    --tb-sand: #f6f2ea;
+    --tb-orange: #f2a93b;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background-color: var(--tb-sand);
+}
+
+.tb-navbar {
+    background-color: var(--tb-green-dark);
+}
+
+.tb-hero {
+    background: linear-gradient(120deg, rgba(31, 74, 54, .92), rgba(47, 107, 79, .75)),
+                url('../images/mountains.svg') center bottom / cover no-repeat;
+    min-height: 320px;
+}
+
+.tb-stat {
+    background: #fff;
+    border-radius: 1rem;
+    padding: 1rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .05);
+    color: #6c757d;
+}
+
+.tb-stat span {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--tb-green);
+}
+
+.tb-card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+    transition: transform .15s ease;
+}
+
+.tb-card:hover {
+    transform: translateY(-2px);
+}
+
+.tb-card-img {
+    height: 180px;
+    object-fit: cover;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+}
+
+.tb-details-img {
+    width: 100%;
+    max-height: 380px;
+    object-fit: cover;
+}
+
+.tb-stars {
+    color: var(--tb-orange);
+    letter-spacing: 2px;
+}
+
+.tb-avatar {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--tb-sand);
+}
+
+.tb-checkbox-grid > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: .25rem .75rem;
+}
+
+.tb-checkbox-grid label {
+    font-weight: normal;
+}
+
+.tb-checkbox-grid input {
+    margin-right: .35rem;
+}
+
+.tb-footer {
+    background-color: var(--tb-green-dark);
+    color: #d9e6dd;
+}
+
+.tb-footer a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.tb-footer a:hover {
+    text-decoration: underline;
+}
+
+.tb-error-code {
+    font-size: 6rem;
+    font-weight: 800;
+    color: var(--tb-green);
+    line-height: 1;
+}
+
+.btn-success {
+    background-color: var(--tb-green);
+    border-color: var(--tb-green);
+}
+
+.btn-success:hover {
+    background-color: var(--tb-green-dark);
+    border-color: var(--tb-green-dark);
+}
+
+a {
+    color: var(--tb-green);
+}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}Lost on the trail{% endblock %}
+
+{% block content %}
+    <div class="text-center py-5">
+        <div class="tb-error-code">404</div>
+        <h1 class="fw-bold">Lost on the trail</h1>
+        <p class="lead text-muted">We could not find the page you are looking for. It may have been moved or deleted.</p>
+        <a href="{% url 'home' %}" class="btn btn-success">Back to the home page</a>
+        <a href="{% url 'trail-list' %}" class="btn btn-outline-success">Browse trails</a>
+    </div>
+{% endblock %}

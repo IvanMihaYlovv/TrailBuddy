@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load trail_tags %}
+
+{% block title %}{{ hike.title }}{% endblock %}
+
+{% block content %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'hike-list' %}">Group hikes</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ hike.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <h1 class="fw-bold">{{ hike.title }}</h1>
+            {% if hike.status == 'cancelled' %}
+                <div class="alert alert-danger">This hike was cancelled.</div>
+            {% elif hike.status == 'finished' or not hike.is_upcoming %}
+                <div class="alert alert-secondary">This hike has already taken place.</div>
+            {% endif %}
+
+            <ul class="list-unstyled fs-6">
+                <li>🥾 Trail: <a href="{% url 'trail-details' hike.trail.pk %}">{{ hike.trail.name }}</a> ({{ hike.trail.region.name }}) {{ hike.trail.difficulty|difficulty_badge }}</li>
+                <li>📅 Starts: <strong>{{ hike.start_datetime|date:"l, d F Y \a\t H:i" }}</strong>
+                    {% if hike.is_upcoming %}<span class="text-muted">(in {{ hike.start_datetime|timeuntil }})</span>{% endif %}</li>
+                <li>📍 Meeting point: {{ hike.meeting_point }}</li>
+                <li>👤 Organizer: <a href="{% url 'profile-details' hike.organizer.pk %}">{{ hike.organizer.username }}</a></li>
+            </ul>
+
+            {% if hike.description %}
+                <div class="card tb-card mb-3"><div class="card-body">{{ hike.description|linebreaks }}</div></div>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2">
+                {% if can_join %}
+                    <form method="post" action="{% url 'hike-join' hike.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-success">Join this hike</button>
+                    </form>
+                {% elif is_participant %}
+                    <form method="post" action="{% url 'hike-leave' hike.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-danger">Leave this hike</button>
+                    </form>
+                {% elif not user.is_authenticated %}
+                    <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-success">Login to join</a>
+                {% endif %}
+
+                {% if can_manage %}
+                    <a href="{% url 'hike-edit' hike.pk %}" class="btn btn-outline-primary">Edit</a>
+                    <a href="{% url 'hike-delete' hike.pk %}" class="btn btn-outline-danger">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card tb-card">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">Participants ({{ participants|length }}/{{ hike.max_participants }})</h2>
+                    <div class="progress mb-3" role="progressbar" aria-label="Taken spots">
+                        <div class="progress-bar bg-success" style="width: {% widthratio participants|length hike.max_participants 100 %}%"></div>
+                    </div>
+                    <p class="small text-muted">{{ hike.spots_left }} free spot{{ hike.spots_left|pluralize }}</p>
+                    <ul class="list-unstyled mb-0">
+                        {% for participant in participants %}
+                            <li><a href="{% url 'profile-details' participant.pk %}">{{ participant.username }}</a>
+                                <small class="text-muted">- {{ participant.profile.get_experience_level_display }}</small></li>
+                        {% empty %}
+                            <li class="text-muted small">Nobody has joined yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

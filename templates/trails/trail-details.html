@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static trail_tags %}
+
+{% block title %}{{ trail.name }}{% endblock %}
+
+{% block content %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'trail-list' %}">Trails</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'region-details' trail.region.slug %}">{{ trail.region.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ trail.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            {% if trail.photo %}
+                <img src="{{ trail.photo.url }}" class="img-fluid rounded-4 mb-3 tb-details-img" alt="{{ trail.name }}">
+            {% else %}
+                <img src="{% static 'images/trail-placeholder.svg' %}" class="img-fluid rounded-4 mb-3 tb-details-img" alt="No photo">
+            {% endif %}
+
+            <h1 class="fw-bold">{{ trail.name }}</h1>
+            <p class="mb-2">
+                {{ trail.difficulty|difficulty_badge }}
+                {% for tag in trail.tags.all %}
+                    <a href="{% url 'trail-list' %}?tag={{ tag.pk }}" class="badge rounded-pill text-bg-light text-decoration-none">#{{ tag.name|lower }}</a>
+                {% endfor %}
+            </p>
+            <p class="tb-stars fs-5 mb-1">{{ trail.avg_rating|stars }}
+                <small class="text-muted fs-6">{{ trail.avg_rating|default:0|floatformat:1 }} from {{ trail.reviews_count }} review{{ trail.reviews_count|pluralize }}</small>
+            </p>
+            <p class="small text-muted">Added by <a href="{% url 'profile-details' trail.owner.pk %}">{{ trail.owner.username }}</a>
+                {{ trail.created_at|timesince }} ago{% if trail.updated_at|date:"U" != trail.created_at|date:"U" %} &middot; updated {{ trail.updated_at|date:"d.m.Y" }}{% endif %}</p>
+
+            <div class="tb-description">{{ trail.description|linebreaks }}</div>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'trail-favourite' trail.pk %}">
+                        {% csrf_token %}
+                        <button class="btn {% if is_favourite %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                            {% if is_favourite %}♥ Remove from favourites{% else %}♡ Add to favourites{% endif %}
+                        </button>
+                    </form>
+                    <a href="{% url 'hike-create' %}?trail={{ trail.pk }}" class="btn btn-outline-success">Organize a hike here</a>
+                {% endif %}
+                {% if can_manage %}
+                    <a href="{% url 'trail-edit' trail.pk %}" class="btn btn-outline-primary">Edit</a>
+                    <a href="{% url 'trail-delete' trail.pk %}" class="btn btn-outline-danger">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card tb-card mb-4">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">Trail facts</h2>
+                    <table class="table table-sm mb-0">
+                        <tr><th>Length</th><td>{{ trail.length_km }} km</td></tr>
+                        <tr><th>Elevation gain</th><td>{{ trail.elevation_gain }} m</td></tr>
+                        <tr><th>Duration</th><td>{{ trail.duration_hours|hours_display }}</td></tr>
+                        <tr><th>Start</th><td>{{ trail.start_point }}</td></tr>
+                        <tr><th>Region</th><td><a href="{% url 'region-details' trail.region.slug %}">{{ trail.region.name }}</a></td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card tb-card">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">Upcoming hikes on this trail</h2>
+                    <div class="list-group list-group-flush">
+                        {% for hike in upcoming_hikes %}
+                            {% include 'partials/hike-row.html' %}
+                        {% empty %}
+                            <p class="text-muted small mb-0">Nobody has planned a hike here yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="mt-5">
+        <h2 class="h4 fw-bold">Reviews</h2>
+
+        {% if review_form %}
+            <div class="card tb-card mb-4">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Walked this trail? Leave a review</h3>
+                    <form method="post" action="{% url 'review-create' trail.pk %}" novalidate>
+                        {% csrf_token %}
+                        {% with form=review_form %}
+                            {% include 'partials/form-fields.html' %}
+                        {% endwith %}
+                        <button type="submit" class="btn btn-success">Post review</button>
+                    </form>
+                </div>
+            </div>
+        {% elif not user.is_authenticated %}
+            <p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Login</a> to leave a review.</p>
+        {% endif %}
+
+        {% for review in reviews %}
+            <div class="card tb-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h3 class="h6 fw-bold mb-1">{{ review.title }}</h3>
+                        <span class="tb-stars">{{ review.rating|stars }}</span>
+                    </div>
+                    <p class="mb-2">{{ review.content|linebreaksbr }}</p>
+                    <div class="small text-muted d-flex justify-content-between align-items-center">
+                        <span>by <a href="{% url 'profile-details' review.author.pk %}">{{ review.author.username }}</a> &middot; {{ review.created_at|date:"d M Y" }}</span>
+                        {% if review|can_manage:user %}
+                            <span>
+                                <a href="{% url 'review-edit' review.pk %}">Edit</a> &middot;
+                                <a href="{% url 'review-delete' review.pk %}" class="text-danger">Delete</a>
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted">No reviews yet - be the first!</p>
+        {% endfor %}
+    </section>
+{% endblock %}

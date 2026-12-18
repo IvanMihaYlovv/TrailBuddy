@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Group hikes{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="fw-bold mb-0">Group hikes</h1>
+        {% if user.is_authenticated %}
+            <a href="{% url 'hike-create' %}" class="btn btn-success">+ Organize a hike</a>
+        {% endif %}
+    </div>
+
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item"><a class="nav-link {% if show == 'upcoming' %}active{% endif %}" href="?show=upcoming">Upcoming</a></li>
+        <li class="nav-item"><a class="nav-link {% if show == 'past' %}active{% endif %}" href="?show=past">Past</a></li>
+    </ul>
+
+    <div class="list-group">
+        {% for hike in hikes %}
+            {% include 'partials/hike-row.html' %}
+        {% empty %}
+            <p class="text-muted">There are no {{ show }} hikes.</p>
+        {% endfor %}
+    </div>
+
+    {% with query_string='show='|add:show %}{% include 'partials/pagination.html' %}{% endwith %}
+{% endblock %}

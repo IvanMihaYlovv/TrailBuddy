@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load trail_tags %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <section class="tb-hero rounded-4 p-4 p-md-5 mb-5 text-white">
+        <h1 class="display-5 fw-bold">Find your next trail.<br>Find people to walk it with.</h1>
+        <p class="lead col-md-8">TrailBuddy is a community of hikers who share routes, organize group hikes and
+            write honest reviews about the mountains of Bulgaria.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'trail-list' %}" class="btn btn-warning btn-lg">Browse trails</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'hike-create' %}" class="btn btn-outline-light btn-lg">Organize a hike</a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">Create a free account</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="row g-3 text-center mb-5">
+        <div class="col-6 col-md-3"><div class="tb-stat"><span>{{ stats.trails }}</span>trail{{ stats.trails|pluralize }}</div></div>
+        <div class="col-6 col-md-3"><div class="tb-stat"><span>{{ stats.regions }}</span>region{{ stats.regions|pluralize }}</div></div>
+        <div class="col-6 col-md-3"><div class="tb-stat"><span>{{ stats.hikes }}</span>upcoming hike{{ stats.hikes|pluralize }}</div></div>
+        <div class="col-6 col-md-3"><div class="tb-stat"><span>{{ stats.hikers }}</span>hiker{{ stats.hikers|pluralize }}</div></div>
+    </section>
+
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h3 fw-bold mb-0">Newest trails</h2>
+            <a href="{% url 'trail-list' %}">See all &raquo;</a>
+        </div>
+        <div class="row g-4">
+            {% for trail in latest_trails %}
+                <div class="col-md-4">{% trail_card trail %}</div>
+            {% empty %}
+                <p class="text-muted">There are no trails yet. {% if user.is_authenticated %}<a href="{% url 'trail-create' %}">Add the first one!</a>{% endif %}</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <section class="col-lg-6">
+            <h2 class="h4 fw-bold">Best rated</h2>
+            <ul class="list-group">
+                {% for trail in top_trails %}
+                    <a href="{% url 'trail-details' trail.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between">
+                        <span>{{ forloop.counter }}. {{ trail.name }} <small class="text-muted">({{ trail.region }})</small></span>
+                        <span class="tb-stars">{{ trail.avg_rating|stars }}</span>
+                    </a>
+                {% empty %}
+                    <li class="list-group-item text-muted">No reviews yet.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="col-lg-6">
+            <h2 class="h4 fw-bold">Upcoming group hikes <small class="text-muted fs-6">(loaded from our REST API)</small></h2>
+            <div class="list-group" id="upcoming-hikes" data-api-url="{% url 'api-upcoming-hikes' %}">
+                {% for hike in upcoming_hikes %}
+                    {% include 'partials/hike-row.html' %}
+                {% empty %}
+                    <div class="list-group-item text-muted">No upcoming hikes. <a href="{% url 'hike-list' %}">See all hikes</a></div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    {% if recent_trails %}
+        <section class="mt-5">
+            <h2 class="h5 fw-bold">Recently viewed by you</h2>
+            <div class="d-flex flex-wrap gap-2">
+                {% for trail in recent_trails %}
+                    <a href="{% url 'trail-details' trail.pk %}" class="btn btn-sm btn-outline-secondary">{{ trail.name }}</a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    {% load static %}
+    <script src="{% static 'js/upcoming-hikes.js' %}"></script>
+{% endblock %}

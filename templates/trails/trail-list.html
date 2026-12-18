@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load trail_tags %}
+
+{% block title %}Trails{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="fw-bold mb-0">{% block list_heading %}All trails{% endblock %}</h1>
+        {% if user.is_authenticated %}
+            <a href="{% url 'trail-create' %}" class="btn btn-success">+ Add trail</a>
+        {% endif %}
+    </div>
+
+    <form method="get" class="card tb-card mb-4">
+        <div class="card-body row g-2 align-items-end">
+            {% for field in filter_form %}
+                <div class="col-sm-6 col-lg">
+                    <label class="form-label small mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+            <div class="col-lg-auto d-grid">
+                <button type="submit" class="btn btn-success">Filter</button>
+            </div>
+        </div>
+    </form>
+
+    <p class="text-muted small">{{ paginator.count }} trail{{ paginator.count|pluralize }} found
+        {% if request.GET %}&middot; <a href="{{ request.path }}">clear filters</a>{% endif %}</p>
+
+    <div class="row g-4">
+        {% for trail in trails %}
+            <div class="col-sm-6 col-lg-4">{% trail_card trail %}</div>
+        {% empty %}
+            <p class="text-muted">No trails match your search.</p>
+        {% endfor %}
+    </div>
+
+    {% include 'partials/pagination.html' %}
+{% endblock %}

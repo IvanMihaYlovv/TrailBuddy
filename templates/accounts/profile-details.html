@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static trail_tags %}
+
+{% block title %}{{ profile_user.username }}{% endblock %}
+
+{% block content %}
+    {% with profile=profile_user.profile %}
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card tb-card text-center">
+                <div class="card-body">
+                    {% if profile.profile_picture %}
+                        <img src="{{ profile.profile_picture.url }}" class="tb-avatar mb-3" alt="{{ profile_user.username }}">
+                    {% else %}
+                        <img src="{% static 'images/avatar.svg' %}" class="tb-avatar mb-3" alt="No picture">
+                    {% endif %}
+                    <h1 class="h4 fw-bold mb-0">{{ profile.get_full_name }}</h1>
+                    <p class="text-muted">@{{ profile_user.username }}</p>
+                    <span class="badge text-bg-success">{{ profile.get_experience_level_display }}</span>
+                    {% if profile_user.is_moderator %}<span class="badge text-bg-warning">Moderator</span>{% endif %}
+
+                    <ul class="list-unstyled small text-start mt-3">
+                        {% if profile.city %}<li>📍 {{ profile.city }}</li>{% endif %}
+                        {% if profile.age %}<li>🎂 {{ profile.age }} years old</li>{% endif %}
+                        <li>🗓 Member since {{ profile_user.date_joined|date:"F Y" }}</li>
+                        {% if profile.last_activity %}<li>🟢 Last active {{ profile.last_activity|timesince }} ago</li>{% endif %}
+                        <li>✍ {{ reviews_count }} review{{ reviews_count|pluralize }}</li>
+                    </ul>
+
+                    {% if profile.bio %}<p class="text-start">{{ profile.bio|linebreaksbr }}</p>{% endif %}
+
+                    {% if is_own_profile %}
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'profile-edit' profile_user.pk %}" class="btn btn-outline-success btn-sm">Edit profile</a>
+                            <a href="{% url 'profile-delete' profile_user.pk %}" class="btn btn-outline-danger btn-sm">Delete account</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <h2 class="h4 fw-bold">Trails added by {{ profile_user.username }}</h2>
+            <div class="row g-3 mb-4">
+                {% for trail in trails %}
+                    <div class="col-md-6">{% trail_card trail %}</div>
+                {% empty %}
+                    <p class="text-muted">No trails yet.</p>
+                {% endfor %}
+            </div>
+
+            <h2 class="h4 fw-bold">Organizes</h2>
+            <div class="list-group mb-4">
+                {% for hike in organized_hikes %}
+                    {% include 'partials/hike-row.html' %}
+                {% empty %}
+                    <p class="text-muted">No upcoming hikes.</p>
+                {% endfor %}
+            </div>
+
+            <h2 class="h4 fw-bold">Joined hikes</h2>
+            <div class="list-group mb-4">
+                {% for hike in joined_hikes %}
+                    {% include 'partials/hike-row.html' %}
+                {% empty %}
+                    <p class="text-muted">Has not joined any upcoming hikes.</p>
+                {% endfor %}
+            </div>
+
+            <h2 class="h4 fw-bold">Favourite trails</h2>
+            <div class="d-flex flex-wrap gap-2">
+                {% for trail in favourite_trails %}
+                    <a href="{% url 'trail-details' trail.pk %}" class="btn btn-sm btn-outline-secondary">♥ {{ trail.name }}</a>
+                {% empty %}
+                    <p class="text-muted">No favourites yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endwith %}
+{% endblock %}

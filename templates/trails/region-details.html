@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load trail_tags %}
+
+{% block title %}{{ region.name }}{% endblock %}
+
+{% block content %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'region-list' %}">Regions</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ region.name }}</li>
+        </ol>
+    </nav>
+    <h1 class="fw-bold">{{ region.name }}</h1>
+    <p class="lead">{{ region.description }}</p>
+
+    <div class="row g-4">
+        {% for trail in trails %}
+            <div class="col-sm-6 col-lg-4">{% trail_card trail %}</div>
+        {% empty %}
+            <p class="text-muted">There are no trails in {{ region.name }} yet.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Add trail{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card tb-card">
+                <div class="card-body p-4">
+                    <h1 class="h3 fw-bold">Add a new trail</h1>
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        {% include 'partials/form-fields.html' %}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">Add trail</button>
+                            <a href="{% url 'trail-list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

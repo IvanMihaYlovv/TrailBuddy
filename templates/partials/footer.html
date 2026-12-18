@@ -1,0 +1,28 @@
+<footer class="tb-footer mt-auto py-4">
+    <div class="container">
+        <div class="row gy-3">
+            <div class="col-md-5">
+                <h6 class="fw-bold">⛰ {{ project_name }}</h6>
+                <p class="small mb-0">Share your favourite trails, find people to hike with and leave honest reviews.</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <h6 class="fw-bold">Explore</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li><a href="{% url 'trail-list' %}">Trails</a></li>
+                    <li><a href="{% url 'region-list' %}">Regions</a></li>
+                    <li><a href="{% url 'hike-list' %}">Group hikes</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-4">
+                <h6 class="fw-bold">TrailBuddy</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li><a href="{% url 'about' %}">About</a></li>
+                    <li><a href="{% url 'contact' %}">Contact us</a></li>
+                    <li><a href="{% url 'api-docs' %}">REST API</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr>
+        <p class="small text-center mb-0">&copy; {{ current_year }} {{ project_name }}. Stay safe in the mountains.</p>
+    </div>
+</footer>

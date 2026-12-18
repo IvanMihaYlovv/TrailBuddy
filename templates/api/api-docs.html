@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}REST API{% endblock %}
+
+{% block content %}
+    <h1 class="fw-bold">TrailBuddy REST API</h1>
+    <p class="lead">Use our data in your own apps. Reading is open for everyone, changing data needs a token or a session.</p>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Method</th><th>Endpoint</th><th>Who</th><th>What it does</th></tr></thead>
+            <tbody>
+            <tr><td>POST</td><td><code>{% url 'api-login' %}</code></td><td>Anyone</td><td>Send <code>username</code> and <code>password</code>, get a token</td></tr>
+            <tr><td>GET</td><td><a href="{% url 'api-region-list' %}"><code>{% url 'api-region-list' %}</code></a></td><td>Anyone</td><td>All regions</td></tr>
+            <tr><td>GET</td><td><a href="{% url 'api-trail-list' %}"><code>{% url 'api-trail-list' %}</code></a></td><td>Anyone</td><td>Trails (filters: <code>?difficulty=hard&amp;region=rila</code>)</td></tr>
+            <tr><td>POST</td><td><code>{% url 'api-trail-list' %}</code></td><td>Logged in</td><td>Create a trail</td></tr>
+            <tr><td>GET</td><td><code>/api/trails/&lt;id&gt;/</code></td><td>Anyone</td><td>One trail with its reviews</td></tr>
+            <tr><td>PUT / PATCH / DELETE</td><td><code>/api/trails/&lt;id&gt;/</code></td><td>Owner or moderator</td><td>Change or delete a trail</td></tr>
+            <tr><td>GET</td><td><a href="{% url 'api-upcoming-hikes' %}"><code>{% url 'api-upcoming-hikes' %}</code></a></td><td>Anyone</td><td>Upcoming group hikes</td></tr>
+            <tr><td>POST / DELETE</td><td><code>/api/hikes/&lt;id&gt;/membership/</code></td><td>Logged in</td><td>Join / leave a hike</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h5 fw-bold mt-4">Example</h2>
+    <pre class="bg-dark text-light p-3 rounded-3"><code>curl -X POST {{ request.scheme }}://{{ request.get_host }}{% url 'api-login' %} -d "username=hiker&amp;password=secret"
+curl -H "Authorization: Token &lt;your token&gt;" -X POST {{ request.scheme }}://{{ request.get_host }}/api/hikes/1/membership/</code></pre>
+
+    <h2 class="h5 fw-bold mt-4">Try it - live trail search</h2>
+    <form id="api-search" class="row g-2 mb-3">
+        <div class="col-md-4">
+            <select class="form-select" name="difficulty" aria-label="Difficulty">
+                <option value="">Any difficulty</option>
+                <option value="easy">Easy</option>
+                <option value="moderate">Moderate</option>
+                <option value="hard">Hard</option>
+                <option value="extreme">Extreme</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid"><button class="btn btn-success">Call the API</button></div>
+    </form>
+    <ul class="list-group" id="api-results" data-api-url="{% url 'api-trail-list' %}"></ul>
+{% endblock %}
+
+{% block scripts %}
+    {% load static %}
+    <script src="{% static 'js/api-demo.js' %}"></script>
+{% endblock %}

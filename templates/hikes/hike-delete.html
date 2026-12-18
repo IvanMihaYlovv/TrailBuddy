@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete hike{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card tb-card border-danger">
+                <div class="card-body p-4">
+                    <h1 class="h3 fw-bold text-danger">Delete this hike?</h1>
+                    <p>{{ object.participants.count }} participant(s) have joined. If you only want to call it off,
+                        you can <a href="{% url 'hike-edit' object.pk %}">cancel the hike</a> instead - the participants will get an email.</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        {% include 'partials/form-fields.html' %}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">Yes, delete it</button>
+                            <a href="{% url 'hike-details' object.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

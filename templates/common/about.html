@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load trail_tags %}
+
+{% block title %}About{% endblock %}
+
+{% block content %}
+    <div class="row g-5">
+        <div class="col-lg-7">
+            <h1 class="fw-bold">About TrailBuddy</h1>
+            <p class="lead">We started TrailBuddy because finding a good route is easy, but finding people to walk it with is not.</p>
+            <p>On TrailBuddy you can:</p>
+            <ul>
+                <li>add the trails you know, with photos, length, elevation and difficulty;</li>
+                <li>organize group hikes and let other hikers join you;</li>
+                <li>save your favourite trails and leave reviews for the ones you walked;</li>
+                <li>use our <a href="{% url 'api-docs' %}">REST API</a> in your own apps.</li>
+            </ul>
+            <p>Moderators from our community take care that the content stays useful and correct.</p>
+            <a href="{% url 'contact' %}" class="btn btn-success">Write to us</a>
+
+            <h2 class="h4 fw-bold mt-5">Latest reviews</h2>
+            {% for review in latest_reviews %}
+                <div class="border-start border-4 border-success ps-3 mb-3">
+                    <div class="tb-stars">{{ review.rating|stars }}</div>
+                    <strong>{{ review.title }}</strong> about
+                    <a href="{% url 'trail-details' review.trail.pk %}">{{ review.trail.name }}</a>
+                    <div class="small text-muted">by {{ review.author.username }}, {{ review.created_at|timesince }} ago</div>
+                </div>
+            {% empty %}
+                <p class="text-muted">No reviews yet.</p>
+            {% endfor %}
+        </div>
+        <div class="col-lg-5">
+            <div class="card tb-card">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">Mountains we cover</h2>
+                    <ul class="list-group list-group-flush">
+                        {% for region in regions %}
+                            <a href="{% url 'region-details' region.slug %}" class="list-group-item list-group-item-action d-flex justify-content-between">
+                                {{ region.name }}
+                                <span class="badge text-bg-light">{{ region.trails_count }} trail{{ region.trails_count|pluralize }}</span>
+                            </a>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

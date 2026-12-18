@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Regions{% endblock %}
+
+{% block content %}
+    <h1 class="fw-bold mb-4">Mountain regions</h1>
+    <div class="row g-4">
+        {% for region in regions %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card tb-card h-100">
+                    <div class="card-body">
+                        <h2 class="h5 fw-bold">{{ region.name }}</h2>
+                        <p class="small text-muted">{{ region.trails_count }} trail{{ region.trails_count|pluralize }}</p>
+                        <p class="small">{{ region.description|default:"No description yet."|truncatewords:25 }}</p>
+                        <a href="{% url 'region-details' region.slug %}" class="btn btn-outline-success btn-sm stretched-link">Open region</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted">No regions yet.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

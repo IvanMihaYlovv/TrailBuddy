@@ -1,0 +1,59 @@
+{% load trail_tags %}
+<nav class="navbar navbar-expand-lg navbar-dark tb-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'home' %}">⛰ {{ project_name }}</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'trail-list' %}">Trails</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'region-list' %}">Regions</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'hike-list' %}">Group hikes</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'api-docs' %}">API</a></li>
+            </ul>
+
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            + Add
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'trail-create' %}">New trail</a></li>
+                            <li><a class="dropdown-item" href="{% url 'hike-create' %}">New group hike</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {% user_display_name user %}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile-details' user.pk %}">My profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'my-trails' %}">My trails</a></li>
+                            <li><a class="dropdown-item" href="{% url 'my-hikes' %}">My hikes</a></li>
+                            <li><a class="dropdown-item" href="{% url 'my-reviews' %}">My reviews</a></li>
+                            {% if user.is_staff %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'admin:index' %}">Admin panel</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{% url 'logout' %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger">Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+                    <li class="nav-item"><a class="btn btn-warning btn-sm ms-lg-2 mt-1" href="{% url 'register' %}">Join us</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
