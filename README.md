@@ -5,6 +5,10 @@ organize group hikes that other users can join, add trails to their favourites a
 
 This is my individual project for the Django Advanced course at SoftUni.
 
+**Live demo:** https://trailbuddy-qs9c.onrender.com
+
+(The site is on the free plan of Render, so the first load after a pause can take about 50 seconds.)
+
 ## Main features
 
 **For everyone (without login):**
@@ -153,10 +157,16 @@ There are 33 tests for the models, forms, validators, views, permissions, Celery
 python manage.py test
 ```
 
-## Deployment (Azure)
+## Deployment
 
-1. Create a Web App (Python 3.11) and an Azure Database for PostgreSQL.
-2. In the Web App configuration add all variables from `.env.example` with `DEBUG=False`,
-   `ALLOWED_HOSTS=<your-app>.azurewebsites.net` and `CSRF_TRUSTED_ORIGINS=https://<your-app>.azurewebsites.net`.
-3. Set the startup command to `bash startup.sh`.
-4. Connect the GitHub repository in the Deployment Center.
+The project is deployed on **Render**: https://trailbuddy-qs9c.onrender.com
+
+- Web Service (Python 3.11) connected to this GitHub repository - every push to `main` deploys the site again
+- Render PostgreSQL database
+- Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+- Start command: `python manage.py migrate --noinput && python manage.py create_groups && python manage.py seed_demo_data && (python manage.py createsuperuser --noinput || true) && gunicorn trailbuddy.wsgi:application --bind 0.0.0.0:$PORT`
+- Environment variables: the ones from `.env.example` with `DEBUG=False`, `ALLOWED_HOSTS=.onrender.com`,
+  `CSRF_TRUSTED_ORIGINS=https://*.onrender.com`, `SERVE_MEDIA=True`, plus `DJANGO_SUPERUSER_USERNAME`,
+  `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` for the admin user
+
+On the live site you can log in with the demo users `ivan`, `maria`, `georgi` or `moderator` (password `TrailBuddy2026!`).
