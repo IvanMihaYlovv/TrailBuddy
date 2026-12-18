@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Django
+.env
+db.sqlite3
+media/*
+static_collected/
+logs/*
+
+# IDE
+.idea/
+.vscode/
+
+# Celery
+celerybeat-schedule*
+!media/.gitkeep
+!logs/.gitkeep
