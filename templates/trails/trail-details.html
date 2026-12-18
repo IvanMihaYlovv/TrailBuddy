@@ -87,7 +87,7 @@
         {% if review_form %}
             <div class="card tb-card mb-4">
                 <div class="card-body">
-                    <h3 class="h6 fw-bold">Walked this trail? Leave a review</h3>
+                    <h3 class="h6 fw-bold">Walked this trail? Leave a review <a href="{% url 'review-create' trail.pk %}" class="small fw-normal">(open in a separate page)</a></h3>
                     <form method="post" action="{% url 'review-create' trail.pk %}" novalidate>
                         {% csrf_token %}
                         {% with form=review_form %}
