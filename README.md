@@ -77,7 +77,7 @@ CREATE DATABASE trailbuddy_db;
 
 3. Copy `.env.example` to `.env` and write your PostgreSQL password in `DB_PASSWORD`.
 
-4. Run the migrations, create the groups and start the server:
+4. Run the migrations, create the groups (Hikers and Moderators) and start the server:
 
 ```
 python manage.py migrate
@@ -146,6 +146,8 @@ celery -A trailbuddy beat --loglevel=info
 | POST, DELETE | `/api/hikes/<id>/membership/` | logged in users (join / leave) |
 
 ## Tests
+
+There are 33 tests for the models, forms, validators, views, permissions, Celery tasks and the API.
 
 ```
 python manage.py test
