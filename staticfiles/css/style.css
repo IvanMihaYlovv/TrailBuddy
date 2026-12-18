@@ -72,17 +72,17 @@ body {
     border: 4px solid var(--tb-sand);
 }
 
-.tb-checkbox-grid > div {
+.tb-field > div {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: .25rem .75rem;
 }
 
-.tb-checkbox-grid label {
+.tb-field label {
     font-weight: normal;
 }
 
-.tb-checkbox-grid input {
+.tb-field input[type="checkbox"] {
     margin-right: .35rem;
 }
 

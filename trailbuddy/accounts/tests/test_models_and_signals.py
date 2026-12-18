@@ -5,11 +5,15 @@ from django.core import mail
 from django.test import TestCase
 
 from trailbuddy.accounts.models import Profile
+from trailbuddy.common.tests.helpers import create_groups
 
 UserModel = get_user_model()
 
 
 class AppUserSignalsTests(TestCase):
+    def setUp(self):
+        create_groups()
+
     def test_create_user__should_create_profile(self):
         user = UserModel.objects.create_user('ivan', 'ivan@example.com', 'StrongPass123!')
 

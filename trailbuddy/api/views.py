@@ -1,33 +1,27 @@
 from django.contrib.auth import authenticate
-from django.db.models import Avg
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from django.views.generic import TemplateView
 from rest_framework import generics, status
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from django.views.generic import TemplateView
 
 from trailbuddy.api.exceptions import HikeMembershipConflict
 from trailbuddy.api.permissions import IsOwnerOrModeratorOrReadOnly
 from trailbuddy.api.serializers import TrailSerializer, TrailDetailsSerializer, HikeSerializer, RegionSerializer
 from trailbuddy.hikes.models import Hike
-from trailbuddy.hikes.services import HikeMembershipService, HikeMembershipError
+from trailbuddy.hikes.tasks import notify_organizer_about_new_participant
 from trailbuddy.trails.models import Trail, Region
 
 
-class TrailQuerySetMixin:
-    def get_queryset(self):
-        return Trail.objects.select_related('region', 'owner').prefetch_related('tags').annotate(
-            avg_rating=Avg('reviews__rating'),
-        )
-
-
-class TrailListCreateApiView(TrailQuerySetMixin, generics.ListCreateAPIView):
+class TrailListCreateApiView(generics.ListCreateAPIView):
     serializer_class = TrailSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        queryset = Trail.objects.select_related('region', 'owner').prefetch_related('tags')
 
         difficulty = self.request.query_params.get('difficulty')
         region = self.request.query_params.get('region')
@@ -44,18 +38,15 @@ class TrailListCreateApiView(TrailQuerySetMixin, generics.ListCreateAPIView):
         serializer.save(owner=self.request.user)
 
 
-class TrailDetailsApiView(TrailQuerySetMixin, generics.RetrieveUpdateDestroyAPIView):
+class TrailDetailsApiView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Trail.objects.select_related('region', 'owner').prefetch_related('tags', 'reviews__author')
     serializer_class = TrailDetailsSerializer
     permission_classes = [IsAuthenticatedOrReadOnly, IsOwnerOrModeratorOrReadOnly]
-
-    def get_queryset(self):
-        return super().get_queryset().prefetch_related('reviews__author')
 
 
 class RegionListApiView(generics.ListAPIView):
     queryset = Region.objects.all()
     serializer_class = RegionSerializer
-    pagination_class = None
 
 
 class UpcomingHikesApiView(generics.ListAPIView):
@@ -63,32 +54,34 @@ class UpcomingHikesApiView(generics.ListAPIView):
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-        return Hike.objects.upcoming().select_related('trail', 'organizer').prefetch_related('participants')
+        return Hike.objects.filter(
+            status='planned',
+            start_datetime__gte=timezone.now(),
+        ).select_related('trail', 'organizer').prefetch_related('participants').order_by('start_datetime')
 
 
 class HikeMembershipApiView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, pk):
-        """Join the hike"""
         hike = get_object_or_404(Hike, pk=pk)
 
-        try:
-            HikeMembershipService(hike, request.user).join()
-        except HikeMembershipError as e:
-            raise HikeMembershipConflict(detail=str(e))
+        if not hike.can_join(request.user):
+            raise HikeMembershipConflict('You cannot join this hike.')
 
-        return Response(HikeSerializer(hike).data, status=status.HTTP_200_OK)
+        hike.participants.add(request.user)
+        notify_organizer_about_new_participant.delay(hike.pk, request.user.username)
+
+        serializer = HikeSerializer(hike)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     def delete(self, request, pk):
-        """Leave the hike"""
         hike = get_object_or_404(Hike, pk=pk)
 
-        try:
-            HikeMembershipService(hike, request.user).leave()
-        except HikeMembershipError as e:
-            raise HikeMembershipConflict(detail=str(e))
+        if not hike.is_participant(request.user):
+            raise HikeMembershipConflict('You are not a participant in this hike.')
 
+        hike.participants.remove(request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -109,5 +102,4 @@ class ApiLoginView(APIView):
 
 
 class ApiDocsView(TemplateView):
-    """A normal Django page that explains the API and calls it with JavaScript."""
     template_name = 'api/api-docs.html'

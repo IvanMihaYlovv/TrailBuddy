@@ -28,7 +28,7 @@ class AppUser(auth_models.AbstractUser):
         return self.username
 
     @property
-    def is_moderator(self) -> bool:
+    def is_moderator(self):
         return self.groups.filter(name='Moderators').exists() or self.is_superuser
 
 
@@ -102,7 +102,7 @@ class Profile(models.Model):
     def __str__(self):
         return f'Profile of {self.user.username}'
 
-    def get_full_name(self) -> str:
+    def get_full_name(self):
         if self.first_name and self.last_name:
             return f'{self.first_name} {self.last_name}'
 

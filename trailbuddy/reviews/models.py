@@ -58,8 +58,8 @@ class Review(TimeStampedModel):
     def get_absolute_url(self):
         return reverse('trail-details', kwargs={'pk': self.trail_id})
 
-    def is_owner(self, user) -> bool:
+    def is_owner(self, user):
         return user.is_authenticated and self.author_id == user.pk
 
-    def can_be_managed_by(self, user) -> bool:
+    def can_be_managed_by(self, user):
         return self.is_owner(user) or user.has_perm('reviews.moderate_review')

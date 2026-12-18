@@ -43,7 +43,7 @@
             <h2 class="h4 fw-bold">Trails added by {{ profile_user.username }}</h2>
             <div class="row g-3 mb-4">
                 {% for trail in trails %}
-                    <div class="col-md-6">{% trail_card trail %}</div>
+                    <div class="col-md-6">{% include 'partials/trail-card.html' %}</div>
                 {% empty %}
                     <p class="text-muted">No trails yet.</p>
                 {% endfor %}

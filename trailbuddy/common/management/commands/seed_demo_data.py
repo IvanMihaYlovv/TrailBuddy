@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
@@ -34,6 +35,8 @@ class Command(BaseCommand):
     help = 'Creates demo users, trails, hikes and reviews so the site is not empty.'
 
     def handle(self, *args, **options):
+        call_command('create_groups')
+
         users = {}
 
         for username, group_name in (('ivan', 'Hikers'), ('maria', 'Hikers'), ('georgi', 'Hikers'),

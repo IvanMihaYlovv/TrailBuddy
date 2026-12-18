@@ -1,7 +1,9 @@
+import os
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.core.management import call_command
 from django.utils import timezone
 
 from trailbuddy.hikes.models import Hike
@@ -10,7 +12,14 @@ from trailbuddy.trails.models import Region, Trail
 UserModel = get_user_model()
 
 
+def create_groups():
+    call_command('create_groups', stdout=open(os.devnull, 'w'))
+
+
 def create_user(username='ivan', moderator=False):
+    if not Group.objects.exists():
+        create_groups()
+
     user = UserModel.objects.create_user(username, f'{username}@example.com', 'StrongPass123!')
 
     if moderator:

@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return response.json();
         })
         .then(data => {
-            const hikes = data.results.slice(0, 4);
+            const hikes = data.slice(0, 4);
 
             if (hikes.length === 0) {
                 return;
@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hikes.forEach(hike => {
                 const link = document.createElement('a');
                 link.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
-                link.href = hike.details_url;
+                link.href = `/hikes/${hike.id}/`;
 
                 const info = document.createElement('div');
                 const title = document.createElement('div');

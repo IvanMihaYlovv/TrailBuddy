@@ -21,7 +21,7 @@
             {% endif %}
 
             <ul class="list-unstyled fs-6">
-                <li>🥾 Trail: <a href="{% url 'trail-details' hike.trail.pk %}">{{ hike.trail.name }}</a> ({{ hike.trail.region.name }}) {{ hike.trail.difficulty|difficulty_badge }}</li>
+                <li>🥾 Trail: <a href="{% url 'trail-details' hike.trail.pk %}">{{ hike.trail.name }}</a> ({{ hike.trail.region.name }}) <span class="badge text-bg-{{ hike.trail.difficulty|difficulty_color }}">{{ hike.trail.get_difficulty_display }}</span></li>
                 <li>📅 Starts: <strong>{{ hike.start_datetime|date:"l, d F Y \a\t H:i" }}</strong>
                     {% if hike.is_upcoming %}<span class="text-muted">(in {{ hike.start_datetime|timeuntil }})</span>{% endif %}</li>
                 <li>📍 Meeting point: {{ hike.meeting_point }}</li>
@@ -58,9 +58,6 @@
             <div class="card tb-card">
                 <div class="card-body">
                     <h2 class="h5 fw-bold">Participants ({{ participants|length }}/{{ hike.max_participants }})</h2>
-                    <div class="progress mb-3" role="progressbar" aria-label="Taken spots">
-                        <div class="progress-bar bg-success" style="width: {% widthratio participants|length hike.max_participants 100 %}%"></div>
-                    </div>
                     <p class="small text-muted">{{ hike.spots_left }} free spot{{ hike.spots_left|pluralize }}</p>
                     <ul class="list-unstyled mb-0">
                         {% for participant in participants %}

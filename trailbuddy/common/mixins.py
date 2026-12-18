@@ -3,7 +3,6 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 
 class DisabledFieldsMixin:
-    """Makes the fields listed in disabled_fields read-only. Use '__all__' for every field."""
     disabled_fields = ()
 
     def __init__(self, *args, **kwargs):
@@ -16,7 +15,6 @@ class DisabledFieldsMixin:
 
 
 class PlaceholderMixin:
-    """Adds the form-control class and the placeholders from the placeholders dict."""
     placeholders = {}
 
     def __init__(self, *args, **kwargs):
@@ -38,11 +36,8 @@ class PlaceholderMixin:
                 field.widget.attrs['placeholder'] = self.placeholders[field_name]
 
 
+# only the owner (or a moderator) can edit and delete
 class OwnerOrModeratorRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    """
-    Works with every model that has a can_be_managed_by(user) method (Trail, Hike, Review).
-    Protects against parameter tampering - changing the pk in the URL is not enough.
-    """
     permission_denied_message = 'You do not have permission to manage this object.'
 
     def test_func(self):

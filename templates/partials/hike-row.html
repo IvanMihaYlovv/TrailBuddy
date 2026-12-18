@@ -7,5 +7,5 @@
             {% if hike.status != 'planned' %}&middot; <span class="text-uppercase">{{ hike.get_status_display }}</span>{% endif %}
         </div>
     </div>
-    <span class="badge rounded-pill text-bg-success">{% firstof hike.participants_count hike.participants.count %}/{{ hike.max_participants }}</span>
+    <span class="badge rounded-pill text-bg-success">{{ hike.participants.count }}/{{ hike.max_participants }}</span>
 </a>

@@ -32,7 +32,7 @@
         </div>
         <div class="row g-4">
             {% for trail in latest_trails %}
-                <div class="col-md-4">{% trail_card trail %}</div>
+                <div class="col-md-4">{% include 'partials/trail-card.html' %}</div>
             {% empty %}
                 <p class="text-muted">There are no trails yet. {% if user.is_authenticated %}<a href="{% url 'trail-create' %}">Add the first one!</a>{% endif %}</p>
             {% endfor %}

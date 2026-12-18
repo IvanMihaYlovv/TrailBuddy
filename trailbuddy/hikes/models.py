@@ -9,17 +9,6 @@ from trailbuddy.common.models import TimeStampedModel
 from trailbuddy.hikes.choices import HikeStatusChoices
 
 
-class HikeQuerySet(models.QuerySet):
-    def upcoming(self):
-        return self.filter(
-            status=HikeStatusChoices.PLANNED,
-            start_datetime__gte=timezone.now(),
-        ).order_by('start_datetime')
-
-    def past(self):
-        return self.filter(start_datetime__lt=timezone.now())
-
-
 class Hike(TimeStampedModel):
     title = models.CharField(
         max_length=100,
@@ -70,8 +59,6 @@ class Hike(TimeStampedModel):
         default=HikeStatusChoices.PLANNED,
     )
 
-    objects = HikeQuerySet.as_manager()
-
     class Meta:
         ordering = ('start_datetime', )
         permissions = [
@@ -93,27 +80,27 @@ class Hike(TimeStampedModel):
         return reverse('hike-details', kwargs={'pk': self.pk})
 
     @property
-    def spots_left(self) -> int:
+    def spots_left(self):
         return max(self.max_participants - self.participants.count(), 0)
 
     @property
-    def is_full(self) -> bool:
+    def is_full(self):
         return self.spots_left == 0
 
     @property
-    def is_upcoming(self) -> bool:
+    def is_upcoming(self):
         return self.status == HikeStatusChoices.PLANNED and self.start_datetime >= timezone.now()
 
-    def is_owner(self, user) -> bool:
+    def is_owner(self, user):
         return user.is_authenticated and self.organizer_id == user.pk
 
-    def can_be_managed_by(self, user) -> bool:
+    def can_be_managed_by(self, user):
         return self.is_owner(user) or user.has_perm('hikes.moderate_hike')
 
-    def is_participant(self, user) -> bool:
+    def is_participant(self, user):
         return user.is_authenticated and self.participants.filter(pk=user.pk).exists()
 
-    def can_join(self, user) -> bool:
+    def can_join(self, user):
         return (
             user.is_authenticated
             and self.is_upcoming

@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(data => {
                 results.innerHTML = '';
 
-                if (data.results.length === 0) {
+                if (data.length === 0) {
                     const empty = document.createElement('li');
                     empty.className = 'list-group-item text-muted';
                     empty.textContent = 'No trails found.';
@@ -21,10 +21,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                data.results.forEach(trail => {
+                data.forEach(trail => {
                     const item = document.createElement('li');
                     item.className = 'list-group-item d-flex justify-content-between';
-                    item.textContent = `${trail.name} (${trail.region.name}) - ${trail.length_km} km`;
+                    item.textContent = `${trail.name} (${trail.region_name}) - ${trail.length_km} km`;
 
                     const rating = document.createElement('span');
                     rating.className = 'text-muted';

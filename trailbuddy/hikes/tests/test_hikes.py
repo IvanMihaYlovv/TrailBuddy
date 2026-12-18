@@ -9,37 +9,34 @@ from trailbuddy.common.tests.helpers import create_user, create_trail, create_hi
 from trailbuddy.hikes.choices import HikeStatusChoices
 from trailbuddy.hikes.forms import HikeCreateForm
 from trailbuddy.hikes.models import Hike
-from trailbuddy.hikes.services import HikeMembershipService, HikeMembershipError
 from trailbuddy.hikes.tasks import send_hike_reminders, close_finished_hikes
 
 
-class HikeMembershipServiceTests(TestCase):
+class HikeModelTests(TestCase):
     def setUp(self):
         self.organizer = create_user('ivan')
         self.hiker = create_user('maria')
         self.hike = create_hike(self.organizer, create_trail(self.organizer), max_participants=2)
 
-    def test_join__should_add_participant_and_email_organizer(self):
-        mail.outbox.clear()
+    def test_can_join_when_upcoming_and_free_spots__should_return_true(self):
+        self.assertTrue(self.hike.can_join(self.hiker))
 
-        HikeMembershipService(self.hike, self.hiker).join()
+    def test_can_join_when_organizer__should_return_false(self):
+        self.assertFalse(self.hike.can_join(self.organizer))
 
-        self.assertTrue(self.hike.is_participant(self.hiker))
-        self.assertEqual(['ivan@example.com'], mail.outbox[0].to)
-
-    def test_join_when_organizer__should_raise(self):
-        with self.assertRaises(HikeMembershipError):
-            HikeMembershipService(self.hike, self.organizer).join()
-
-    def test_join_when_full__should_raise(self):
+    def test_can_join_when_full__should_return_false(self):
         self.hike.participants.add(create_user('a'), create_user('b'))
 
-        with self.assertRaises(HikeMembershipError):
-            HikeMembershipService(self.hike, self.hiker).join()
+        self.assertFalse(self.hike.can_join(self.hiker))
+        self.assertEqual(0, self.hike.spots_left)
 
-    def test_leave_when_not_participant__should_raise(self):
-        with self.assertRaises(HikeMembershipError):
-            HikeMembershipService(self.hike, self.hiker).leave()
+    def test_leave_view_when_not_participant__should_not_change_anything(self):
+        self.client.force_login(self.hiker)
+
+        response = self.client.post(reverse('hike-leave', kwargs={'pk': self.hike.pk}))
+
+        self.assertRedirects(response, self.hike.get_absolute_url())
+        self.assertEqual(0, self.hike.participants.count())
 
 
 class HikeFormAndViewsTests(TestCase):
@@ -74,15 +71,17 @@ class HikeFormAndViewsTests(TestCase):
         self.assertRedirects(response, hike.get_absolute_url())
         self.assertEqual(self.organizer, hike.organizer)
 
-    def test_join_view__should_add_user_and_redirect(self):
+    def test_join_view__should_add_user_email_organizer_and_redirect(self):
         hike = create_hike(self.organizer, self.trail)
         hiker = create_user('maria')
         self.client.force_login(hiker)
+        mail.outbox.clear()
 
         response = self.client.post(reverse('hike-join', kwargs={'pk': hike.pk}))
 
         self.assertRedirects(response, hike.get_absolute_url())
         self.assertTrue(hike.is_participant(hiker))
+        self.assertEqual(['ivan@example.com'], mail.outbox[0].to)
 
     def test_cancel_hike__should_email_participants(self):
         hike = create_hike(self.organizer, self.trail)

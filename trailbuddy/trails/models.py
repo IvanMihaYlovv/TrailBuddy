@@ -153,8 +153,8 @@ class Trail(TimeStampedModel):
         result = self.reviews.aggregate(avg=Avg('rating'))['avg']
         return round(result, 1) if result else 0
 
-    def is_owner(self, user) -> bool:
+    def is_owner(self, user):
         return user.is_authenticated and self.owner_id == user.pk
 
-    def can_be_managed_by(self, user) -> bool:
+    def can_be_managed_by(self, user):
         return self.is_owner(user) or user.has_perm('trails.moderate_trail')

@@ -3,6 +3,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
@@ -10,8 +11,7 @@ from trailbuddy.common.mixins import OwnerOrModeratorRequiredMixin, SuccessMessa
 from trailbuddy.hikes.choices import HikeStatusChoices
 from trailbuddy.hikes.forms import HikeCreateForm, HikeEditForm, HikeDeleteForm
 from trailbuddy.hikes.models import Hike
-from trailbuddy.hikes.services import HikeMembershipService, HikeMembershipError
-from trailbuddy.hikes.tasks import notify_participants_hike_cancelled
+from trailbuddy.hikes.tasks import notify_participants_hike_cancelled, notify_organizer_about_new_participant
 from trailbuddy.trails.models import Trail
 
 
@@ -36,9 +36,12 @@ class HikeListView(HikeQuerySetMixin, ListView):
         queryset = super().get_queryset()
 
         if self.get_show() == 'past':
-            return queryset.past().order_by('-start_datetime')
+            return queryset.filter(start_datetime__lt=timezone.now()).order_by('-start_datetime')
 
-        return queryset.upcoming()
+        return queryset.filter(
+            status=HikeStatusChoices.PLANNED,
+            start_datetime__gte=timezone.now(),
+        ).order_by('start_datetime')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -127,30 +130,28 @@ class HikeDeleteView(OwnerOrModeratorRequiredMixin, SuccessMessageOnDeleteMixin,
         return kwargs
 
 
-class HikeMembershipView(LoginRequiredMixin, View):
-    http_method_names = ['post']
-    action = None
-
+class JoinHikeView(LoginRequiredMixin, View):
     def post(self, request, pk):
         hike = get_object_or_404(Hike, pk=pk)
-        service = HikeMembershipService(hike, request.user)
 
-        try:
-            if self.action == 'join':
-                service.join()
-                messages.success(request, f'You joined "{hike.title}". Have fun!')
-            else:
-                service.leave()
-                messages.info(request, f'You left "{hike.title}".')
-        except HikeMembershipError as e:
-            messages.error(request, str(e))
+        if hike.can_join(request.user):
+            hike.participants.add(request.user)
+            notify_organizer_about_new_participant.delay(hike.pk, request.user.username)
+            messages.success(request, f'You joined "{hike.title}". Have fun!')
+        else:
+            messages.error(request, 'You cannot join this hike.')
 
         return redirect(hike.get_absolute_url())
 
 
-class JoinHikeView(HikeMembershipView):
-    action = 'join'
+class LeaveHikeView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        hike = get_object_or_404(Hike, pk=pk)
 
+        if hike.is_participant(request.user):
+            hike.participants.remove(request.user)
+            messages.info(request, f'You left "{hike.title}".')
+        else:
+            messages.error(request, 'You are not a participant in this hike.')
 
-class LeaveHikeView(HikeMembershipView):
-    action = 'leave'
+        return redirect(hike.get_absolute_url())

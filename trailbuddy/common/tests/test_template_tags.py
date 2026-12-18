@@ -1,6 +1,6 @@
 from django.test import TestCase
 
-from trailbuddy.common.templatetags.trail_tags import stars, hours_display, difficulty_badge
+from trailbuddy.common.templatetags.trail_tags import stars, hours_display, difficulty_color
 
 
 class TrailTagsTests(TestCase):
@@ -16,7 +16,5 @@ class TrailTagsTests(TestCase):
     def test_hours_display_when_less_than_hour__should_show_only_minutes(self):
         self.assertEqual('30 min', hours_display(0.5))
 
-    def test_difficulty_badge_when_value_is_unsafe__should_escape_it(self):
-        result = difficulty_badge('<script>')
-
-        self.assertNotIn('<script>', result)
+    def test_difficulty_color_when_unknown_difficulty__should_return_secondary(self):
+        self.assertEqual('secondary', difficulty_color('something'))

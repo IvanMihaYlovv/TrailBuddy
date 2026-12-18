@@ -3,10 +3,10 @@ from django.contrib.auth import get_user_model
 from django.db.models import Avg, Count
 from django.shortcuts import render
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.generic import TemplateView, FormView
 
 from trailbuddy.common.forms import ContactForm
-from trailbuddy.common.session_utils import RecentlyViewedTrails
 from trailbuddy.common.tasks import send_contact_message
 from trailbuddy.hikes.models import Hike
 from trailbuddy.reviews.models import Review
@@ -25,17 +25,18 @@ class HomeView(TemplateView):
 
         context['latest_trails'] = trails[:3]
         context['top_trails'] = trails.filter(avg_rating__isnull=False).order_by('-avg_rating')[:3]
-        context['upcoming_hikes'] = Hike.objects.upcoming().select_related('trail')[:4]
+        upcoming_hikes = Hike.objects.filter(status='planned', start_datetime__gte=timezone.now())
+
+        context['upcoming_hikes'] = upcoming_hikes.select_related('trail')[:4]
         context['stats'] = {
             'trails': Trail.objects.count(),
             'regions': Region.objects.count(),
-            'hikes': Hike.objects.upcoming().count(),
+            'hikes': upcoming_hikes.count(),
             'hikers': UserModel.objects.filter(is_active=True).count(),
         }
 
-        recent_ids = RecentlyViewedTrails(self.request).get_ids()
-        recent_trails = Trail.objects.in_bulk(recent_ids)
-        context['recent_trails'] = [recent_trails[pk] for pk in recent_ids if pk in recent_trails]
+        recent_ids = self.request.session.get('recently_viewed_trails', [])
+        context['recent_trails'] = Trail.objects.filter(pk__in=recent_ids)
 
         return context
 

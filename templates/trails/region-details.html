@@ -15,7 +15,7 @@
 
     <div class="row g-4">
         {% for trail in trails %}
-            <div class="col-sm-6 col-lg-4">{% trail_card trail %}</div>
+            <div class="col-sm-6 col-lg-4">{% include 'partials/trail-card.html' %}</div>
         {% empty %}
             <p class="text-muted">There are no trails in {{ region.name }} yet.</p>
         {% endfor %}

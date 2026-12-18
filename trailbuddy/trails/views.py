@@ -3,11 +3,11 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
+from django.utils import timezone
 from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from trailbuddy.common.mixins import OwnerOrModeratorRequiredMixin, SuccessMessageOnDeleteMixin
-from trailbuddy.common.session_utils import RecentlyViewedTrails
 from trailbuddy.reviews.forms import ReviewCreateForm
 from trailbuddy.trails.choices import TrailSortChoices
 from trailbuddy.trails.forms import TrailCreateForm, TrailEditForm, TrailDeleteForm, TrailFilterForm
@@ -83,7 +83,16 @@ class TrailDetailsView(TrailQuerySetMixin, DetailView):
 
     def get(self, request, *args, **kwargs):
         response = super().get(request, *args, **kwargs)
-        RecentlyViewedTrails(request).add(self.object.pk)
+
+        # remember the last 4 viewed trails in the session
+        recent_ids = request.session.get('recently_viewed_trails', [])
+
+        if self.object.pk in recent_ids:
+            recent_ids.remove(self.object.pk)
+
+        recent_ids.insert(0, self.object.pk)
+        request.session['recently_viewed_trails'] = recent_ids[:4]
+
         return response
 
     def get_context_data(self, **kwargs):
@@ -92,7 +101,7 @@ class TrailDetailsView(TrailQuerySetMixin, DetailView):
         user = self.request.user
 
         context['reviews'] = trail.reviews.select_related('author')
-        context['upcoming_hikes'] = trail.hikes.upcoming()
+        context['upcoming_hikes'] = trail.hikes.filter(status='planned', start_datetime__gte=timezone.now())
         context['can_manage'] = trail.can_be_managed_by(user)
 
         if user.is_authenticated:

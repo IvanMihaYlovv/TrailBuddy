@@ -22,7 +22,7 @@
 
             <h1 class="fw-bold">{{ trail.name }}</h1>
             <p class="mb-2">
-                {{ trail.difficulty|difficulty_badge }}
+                <span class="badge text-bg-{{ trail.difficulty|difficulty_color }}">{{ trail.get_difficulty_display }}</span>
                 {% for tag in trail.tags.all %}
                     <a href="{% url 'trail-list' %}?tag={{ tag.pk }}" class="badge rounded-pill text-bg-light text-decoration-none">#{{ tag.name|lower }}</a>
                 {% endfor %}

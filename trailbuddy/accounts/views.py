@@ -4,6 +4,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, get_object_or_404
 from django.urls import reverse_lazy, reverse
+from django.utils import timezone
 from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
 
 from trailbuddy.accounts.forms import AppUserCreationForm, AppUserLoginForm, ProfileEditForm, ProfileDeleteForm
@@ -14,7 +15,7 @@ UserModel = get_user_model()
 
 
 class AnonymousOnlyMixin:
-    """Logged in users should not see the register and login pages."""
+    # logged in users should not see the register and login pages
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
@@ -66,8 +67,13 @@ class ProfileDetailsView(DetailView):
         user = self.object
 
         context['trails'] = user.trails.select_related('region')[:6]
-        context['organized_hikes'] = Hike.objects.upcoming().filter(organizer=user).select_related('trail')
-        context['joined_hikes'] = Hike.objects.upcoming().filter(participants=user).select_related('trail')
+        upcoming_hikes = Hike.objects.filter(
+            status='planned',
+            start_datetime__gte=timezone.now(),
+        ).select_related('trail')
+
+        context['organized_hikes'] = upcoming_hikes.filter(organizer=user)
+        context['joined_hikes'] = upcoming_hikes.filter(participants=user)
         context['reviews_count'] = user.reviews.count()
         context['favourite_trails'] = user.profile.favourite_trails.select_related('region')
         context['is_own_profile'] = self.request.user.pk == user.pk
