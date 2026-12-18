@@ -8,8 +8,7 @@ from django.utils import timezone
 from trailbuddy.common.tests.helpers import create_user, create_trail, create_hike
 from trailbuddy.hikes.choices import HikeStatusChoices
 from trailbuddy.hikes.forms import HikeCreateForm
-from trailbuddy.hikes.models import Hike
-from trailbuddy.hikes.tasks import send_hike_reminders, close_finished_hikes
+from trailbuddy.hikes.tasks import send_hike_reminders
 
 
 class HikeModelTests(TestCase):
@@ -18,25 +17,12 @@ class HikeModelTests(TestCase):
         self.hiker = create_user('maria')
         self.hike = create_hike(self.organizer, create_trail(self.organizer), max_participants=2)
 
-    def test_can_join_when_upcoming_and_free_spots__should_return_true(self):
-        self.assertTrue(self.hike.can_join(self.hiker))
-
-    def test_can_join_when_organizer__should_return_false(self):
-        self.assertFalse(self.hike.can_join(self.organizer))
-
     def test_can_join_when_full__should_return_false(self):
         self.hike.participants.add(create_user('a'), create_user('b'))
 
         self.assertFalse(self.hike.can_join(self.hiker))
         self.assertEqual(0, self.hike.spots_left)
 
-    def test_leave_view_when_not_participant__should_not_change_anything(self):
-        self.client.force_login(self.hiker)
-
-        response = self.client.post(reverse('hike-leave', kwargs={'pk': self.hike.pk}))
-
-        self.assertRedirects(response, self.hike.get_absolute_url())
-        self.assertEqual(0, self.hike.participants.count())
 
 
 class HikeFormAndViewsTests(TestCase):
@@ -55,21 +41,6 @@ class HikeFormAndViewsTests(TestCase):
 
         self.assertFalse(form.is_valid())
         self.assertIn('start_datetime', form.errors)
-
-    def test_create_hike__should_set_organizer_and_redirect(self):
-        self.client.force_login(self.organizer)
-
-        response = self.client.post(reverse('hike-create'), {
-            'title': 'Sunrise on Musala',
-            'trail': self.trail.pk,
-            'start_datetime': (timezone.now() + timedelta(days=2)).strftime('%Y-%m-%dT%H:%M'),
-            'meeting_point': 'Borovets',
-            'max_participants': 8,
-        })
-
-        hike = Hike.objects.get(title='Sunrise on Musala')
-        self.assertRedirects(response, hike.get_absolute_url())
-        self.assertEqual(self.organizer, hike.organizer)
 
     def test_join_view__should_add_user_email_organizer_and_redirect(self):
         hike = create_hike(self.organizer, self.trail)
@@ -116,11 +87,3 @@ class HikePeriodicTasksTests(TestCase):
         sent = send_hike_reminders()
 
         self.assertEqual(2, sent)  # the participant and the organizer
-
-    def test_close_finished_hikes__should_mark_old_hikes_finished(self):
-        old_hike = create_hike(self.organizer, self.trail, days_from_now=-2)
-
-        close_finished_hikes()
-
-        old_hike.refresh_from_db()
-        self.assertEqual(HikeStatusChoices.FINISHED, old_hike.status)

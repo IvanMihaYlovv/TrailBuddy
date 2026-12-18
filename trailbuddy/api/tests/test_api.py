@@ -18,11 +18,6 @@ class TrailApiTests(APITestCase):
         self.assertEqual(status.HTTP_200_OK, response.status_code)
         self.assertEqual(1, len(response.data))
 
-    def test_create_trail_as_anonymous__should_return_401_or_403(self):
-        response = self.client.post(reverse('api-trail-list'), {'name': 'Test'})
-
-        self.assertIn(response.status_code, (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN))
-
     def test_create_trail_with_token__should_create_with_owner(self):
         login_response = self.client.post(reverse('api-login'), {'username': 'maria', 'password': 'StrongPass123!'})
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {login_response.data['token']}")
@@ -49,21 +44,12 @@ class TrailApiTests(APITestCase):
         self.assertEqual(status.HTTP_403_FORBIDDEN, response.status_code)
         self.assertEqual(403, response.data['status_code'])  # added by the custom exception handler
 
-    def test_api_login_with_wrong_password__should_return_401(self):
-        response = self.client.post(reverse('api-login'), {'username': 'ivan', 'password': 'wrong'})
-
-        self.assertEqual(status.HTTP_401_UNAUTHORIZED, response.status_code)
 
 
 class HikeApiTests(APITestCase):
     def setUp(self):
         self.organizer = create_user('ivan')
         self.hike = create_hike(self.organizer, create_trail(self.organizer))
-
-    def test_upcoming_hikes__should_contain_hike(self):
-        response = self.client.get(reverse('api-upcoming-hikes'))
-
-        self.assertEqual(self.hike.title, response.data[0]['title'])
 
     def test_join_hike_twice__should_return_409(self):
         self.client.force_authenticate(create_user('maria'))

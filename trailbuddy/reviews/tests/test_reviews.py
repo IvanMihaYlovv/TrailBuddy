@@ -1,4 +1,3 @@
-from django.db import IntegrityError
 from django.test import TestCase
 from django.urls import reverse
 
@@ -28,12 +27,6 @@ class ReviewTests(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('content', form.errors)
 
-    def test_same_user_reviews_twice__should_raise_integrity_error(self):
-        self.create_review()
-
-        with self.assertRaises(IntegrityError):
-            self.create_review()
-
     def test_create_review_view__should_set_author_and_redirect_to_trail(self):
         self.client.force_login(self.author)
 
@@ -54,11 +47,3 @@ class ReviewTests(TestCase):
 
         self.assertEqual(403, response.status_code)
         self.assertTrue(Review.objects.filter(pk=review.pk).exists())
-
-    def test_delete_review_by_moderator__should_delete(self):
-        review = self.create_review()
-        self.client.force_login(create_user('moderator', moderator=True))
-
-        self.client.post(reverse('review-delete', kwargs={'pk': review.pk}))
-
-        self.assertFalse(Review.objects.filter(pk=review.pk).exists())

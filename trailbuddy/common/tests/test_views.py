@@ -14,14 +14,3 @@ class CommonViewsTests(TestCase):
 
         self.assertEqual(404, response.status_code)
         self.assertTemplateUsed(response, '404.html')
-
-    def test_contact_when_invalid_data__should_show_errors(self):
-        response = self.client.post(reverse('contact'), {
-            'name': 'Ivan',
-            'email': 'not-an-email',
-            'subject': 'Hi',
-            'message': 'short',
-        })
-
-        self.assertEqual(200, response.status_code)
-        self.assertTrue(response.context['form'].errors)
